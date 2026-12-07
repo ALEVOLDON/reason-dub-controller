@@ -71,6 +71,7 @@ class DubState:
     root_note: int = 48          # C3 (sub bass plays root_note - 12 = C2 = 36)
     scene: str = "deep_groove"
     auto_arrange: bool = False
+    auto_perform: bool = False
     chord_cutoff: int = 46       # 0..127 warm dark base cutoff for Europa #1
     chord_res: int = 18          # 0..127 low resonance to avoid digital ringing
     dub_delay_send: int = 56     # 0..127 The Echo Feedback (Ch5)
@@ -460,31 +461,69 @@ class ReasonDubController:
             val = max(0, min(127, int(value)))
             self._port.send(mido.Message("control_change", channel=ch, control=cc, value=val))
 
-    def apply_preset(self, instrument: str, preset_name: str) -> dict:
-        """Apply a Reason 14 MIDI CC sound preset."""
+    def _apply_preset_unlocked(self, instrument: str, preset_name: str) -> None:
         inst = instrument.lower().strip()
         if inst not in SOUND_PRESETS or preset_name not in SOUND_PRESETS[inst]:
             raise ValueError(f"Unknown preset: {instrument}/{preset_name}")
+        if self.state.active_presets.get(inst) == preset_name:
+            return
         preset = SOUND_PRESETS[inst][preset_name]
+        if self._port is None:
+            self.connect(self.state.port_name or None)
+        if self._port is None:
+            raise RuntimeError("No MIDI output port connected.")
+        ch = preset["channel"]
+        for cc_num, val in preset["ccs"]:
+            self._port.send(
+                mido.Message("control_change", channel=ch, control=cc_num, value=val)
+            )
+        sync = preset.get("state_sync") or {}
+        if "chord_cutoff" in sync:
+            self.state.chord_cutoff = int(sync["chord_cutoff"])
+        if "chord_res" in sync:
+            self.state.chord_res = int(sync["chord_res"])
+        if "dub_delay_send" in sync:
+            self.state.dub_delay_send = int(sync["dub_delay_send"])
+        self.state.active_presets[inst] = preset_name
+
+    def apply_preset(self, instrument: str, preset_name: str) -> dict:
+        """Apply a Reason 14 MIDI CC sound preset."""
         with self._lock:
-            if self._port is None:
-                self.connect(self.state.port_name or None)
-            if self._port is None:
-                raise RuntimeError("No MIDI output port connected.")
-            ch = preset["channel"]
-            for cc_num, val in preset["ccs"]:
-                self._port.send(
-                    mido.Message("control_change", channel=ch, control=cc_num, value=val)
-                )
-            sync = preset.get("state_sync") or {}
-            if "chord_cutoff" in sync:
-                self.state.chord_cutoff = int(sync["chord_cutoff"])
-            if "chord_res" in sync:
-                self.state.chord_res = int(sync["chord_res"])
-            if "dub_delay_send" in sync:
-                self.state.dub_delay_send = int(sync["dub_delay_send"])
-            self.state.active_presets[inst] = preset_name
+            # Force re-send when triggered manually by user
+            self.state.active_presets[instrument.lower().strip()] = ""
+            self._apply_preset_unlocked(instrument, preset_name)
             return self.get_state_dict()
+
+    def _run_auto_perform_step_unlocked(self, bar: int, step: int) -> None:
+        """Automatically switch Sound Designer presets and trigger dub throws across the 128-bar arc."""
+        if not self.state.auto_perform:
+            return
+        bar_in_cycle = bar % 128
+        # Trigger automatic dub throws 1 bar before major transitions
+        if bar_in_cycle in (15, 47, 63, 103, 115) and step == 8:
+            cur = bar * 16 + step
+            self.state.dub_throw_until_step = cur + 8
+        if step != 0:
+            return
+
+        # Bar-based preset choreography
+        plan = {
+            0:   (("monotone", "deep_sub"), ("europa_chords", "underwater"), ("europa_pad", "dark_ocean"), ("the_echo", "infinite_wash")),
+            16:  (("monotone", "deep_sub"), ("europa_chords", "basic_channel"), ("europa_pad", "tape_fog"), ("the_echo", "classic_tape")),
+            32:  (("monotone", "punchy_dub"), ("europa_chords", "deepchord_warm"), ("europa_pad", "tape_fog"), ("the_echo", "classic_tape")),
+            48:  (("monotone", "deep_sub"), ("europa_chords", "underwater"), ("europa_pad", "airy_haze"), ("the_echo", "infinite_wash")),
+            64:  (("monotone", "punchy_dub"), ("europa_chords", "detroit_bright"), ("europa_pad", "airy_haze"), ("the_echo", "classic_tape")),
+            84:  (("monotone", "dark_acid"), ("europa_chords", "detroit_bright"), ("europa_pad", "tape_fog"), ("the_echo", "tight_dub")),
+            104: (("monotone", "deep_sub"), ("europa_chords", "deepchord_warm"), ("europa_pad", "tape_fog"), ("the_echo", "classic_tape")),
+            116: (("monotone", "deep_sub"), ("europa_chords", "underwater"), ("europa_pad", "dark_ocean"), ("the_echo", "infinite_wash")),
+        }
+        # Find active cue for current bar
+        active_cue = plan[0]
+        for cue_bar in sorted(plan):
+            if bar_in_cycle >= cue_bar:
+                active_cue = plan[cue_bar]
+        for inst, preset_name in active_cue:
+            self._apply_preset_unlocked(inst, preset_name)
 
     def update_state(self, patch: dict) -> dict:
         with self._lock:
@@ -498,6 +537,13 @@ class ReasonDubController:
                 self.state.scene = patch["scene"]
             if "auto_arrange" in patch:
                 self.state.auto_arrange = bool(patch["auto_arrange"])
+            if "auto_perform" in patch:
+                self.state.auto_perform = bool(patch["auto_perform"])
+                if self.state.auto_perform:
+                    self.state.auto_arrange = True
+                    # Apply the preset matching the current bar immediately if port is connected
+                    if self._port is not None:
+                        self._run_auto_perform_step_unlocked(self.state.current_bar, 0)
             if "chord_cutoff" in patch:
                 self.state.chord_cutoff = max(0, min(127, int(patch["chord_cutoff"])))
             if "chord_res" in patch:
@@ -526,6 +572,7 @@ class ReasonDubController:
                 "root_note": s.root_note,
                 "scene": get_scene_for_bar(s.current_bar % 128) if s.auto_arrange else s.scene,
                 "auto_arrange": s.auto_arrange,
+                "auto_perform": s.auto_perform,
                 "chord_cutoff": s.chord_cutoff,
                 "chord_res": s.chord_res,
                 "dub_delay_send": s.dub_delay_send,
@@ -577,6 +624,7 @@ class ReasonDubController:
             with self._lock:
                 if self._port is None:
                     break
+                self._run_auto_perform_step_unlocked(bar, step)
                 notes, ccs = generate_step_events(self.state, bar, step, rng)
 
                 for ch, cc_num, val in ccs:

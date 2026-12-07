@@ -74,6 +74,7 @@ HTML_PAGE = r"""<!doctype html>
       <button id="refreshPorts">Refresh Ports</button>
       <button class="primary" id="playBtn">PLAY</button>
       <button class="stop" id="stopBtn">STOP</button>
+      <button id="autoPerformBtn">AUTO PERFORM: OFF</button>
       <button class="throw" id="throwBtn">DUB THROW!</button>
       <button id="exportBtn">Export 128-bar .MID</button>
     </div>
@@ -167,6 +168,9 @@ function render(s) {
   if (s.port_name) sel.value = s.port_name;
 
   $("autoArrange").checked = !!s.auto_arrange;
+  const apb = $("autoPerformBtn");
+  apb.textContent = s.auto_perform ? "AUTO PERFORM: ON" : "AUTO PERFORM: OFF";
+  apb.className = s.auto_perform ? "active" : "";
 
   // Scenes
   const sr = $("scenesRow");
@@ -249,6 +253,13 @@ $("portSelect").onchange = () => {
 };
 $("refreshPorts").onclick = () => api("/api/state").then(render);
 $("autoArrange").onchange = () => api("/api/state", { auto_arrange: $("autoArrange").checked }).then(render);
+$("autoPerformBtn").onclick = () => {
+  const next = !(lastState && lastState.auto_perform);
+  api("/api/state", { auto_perform: next }).then(s => {
+    $("msg").textContent = next ? "AUTO PERFORM ON: scenes, presets & dub throws automated!" : "AUTO PERFORM OFF";
+    render(s);
+  }).catch(e => $("msg").textContent = e.message);
+};
 $("playBtn").onclick = () => api("/api/play", { port_name: $("portSelect").value }).then(s => { $("msg").textContent = "Playing on " + s.port_name; render(s); }).catch(e => $("msg").textContent = e.message);
 $("stopBtn").onclick = () => api("/api/stop", {}).then(s => { $("msg").textContent = "Stopped"; render(s); });
 $("throwBtn").onclick = () => api("/api/dub_throw", { duration_steps: 8 }).then(() => $("msg").textContent = "DUB THROW triggered!");
