@@ -421,6 +421,7 @@ class ReasonDubController:
         for ch in range(8):
             try:
                 self._port.send(mido.Message("control_change", channel=ch, control=123, value=0))
+                self._port.send(mido.Message("control_change", channel=ch, control=120, value=0))
             except Exception:
                 pass
 
