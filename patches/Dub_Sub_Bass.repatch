@@ -1,0 +1,137 @@
+<?xml version="1.0"?>
+<JukeboxPatch version="2.0"  deviceProductID="se.propellerheads.Monotone"  deviceVersion="1.0.3" >
+    <DeviceNameInEnglish>
+        Monotone Bass Synthesizer
+    </DeviceNameInEnglish>
+    <Properties>
+        <Object name="custom_properties" >
+            <Value property="Portamento"  type="number" >
+                0.1400229930877685546875
+            </Value>
+            <Value property="Portamento Mode"  type="number" >
+                0
+            </Value>
+            <Value property="ReTrig"  type="number" >
+                0
+            </Value>
+            <Value property="Bend Range"  type="number" >
+                2
+            </Value>
+            <Value property="Wheel Filter Amt"  type="number" >
+                0.5
+            </Value>
+            <Value property="Wheel LFO Amt"  type="number" >
+                0.5
+            </Value>
+            <Value property="Osc Detune"  type="number" >
+                0.5
+            </Value>
+            <Value property="Osc Mix"  type="number" >
+                0.180003643035888671875
+            </Value>
+            <Value property="Osc1 Oct"  type="number" >
+                1
+            </Value>
+            <Value property="Osc1 Wave"  type="number" >
+                3
+            </Value>
+            <Value property="Osc2 Oct"  type="number" >
+                2
+            </Value>
+            <Value property="Osc2 Pitch"  type="number" >
+                12
+            </Value>
+            <Value property="Osc2 Wave"  type="number" >
+                3
+            </Value>
+            <Value property="Pitch LFO Amt"  type="number" >
+                9.98973846435546875e-05
+            </Value>
+            <Value property="FM Env Amt"  type="number" >
+                0.08002185821533203125
+            </Value>
+            <Value property="Noise"  type="number" >
+                0
+            </Value>
+            <Value property="Filter Attack"  type="number" >
+                0
+            </Value>
+            <Value property="Filter Decay"  type="number" >
+                0.1345999240875244140625
+            </Value>
+            <Value property="Filter Drive"  type="number" >
+                0.260025501251220703125
+            </Value>
+            <Value property="Filter Env Amount"  type="number" >
+                0.2199840545654296875
+            </Value>
+            <Value property="Filter Freq"  type="number" >
+                0.26710605621337890625
+            </Value>
+            <Value property="Filter Key Amt"  type="number" >
+                0.1758000850677490234375
+            </Value>
+            <Value property="Filter LFO Amt"  type="number" >
+                0
+            </Value>
+            <Value property="Filter Release"  type="number" >
+                0.2625000476837158203125
+            </Value>
+            <Value property="Filter Reso"  type="number" >
+                0.08002185821533203125
+            </Value>
+            <Value property="Filter Sustain"  type="number" >
+                0.2500998973846435546875
+            </Value>
+            <Value property="Filter Vel"  type="number" >
+                0.72259998321533203125
+            </Value>
+            <Value property="Amp Attack"  type="number" >
+                0.08002185821533203125
+            </Value>
+            <Value property="Amp Decay"  type="number" >
+                0.6909999847412109375
+            </Value>
+            <Value property="Amp Release"  type="number" >
+                0.180003643035888671875
+            </Value>
+            <Value property="Amp Sustain"  type="number" >
+                0.850027561187744140625
+            </Value>
+            <Value property="Amp Velocity"  type="number" >
+                0
+            </Value>
+            <Value property="Volume"  type="number" >
+                0.7936999797821044921875
+            </Value>
+            <Value property="LFO Rate"  type="number" >
+                0.6798000335693359375
+            </Value>
+            <Value property="LFO Wave"  type="number" >
+                0
+            </Value>
+            <Value property="Chorus Amount"  type="number" >
+                0
+            </Value>
+            <Value property="Chorus Rate"  type="number" >
+                0.093699932098388671875
+            </Value>
+            <Value property="Chorus Spread"  type="number" >
+                0.2147998809814453125
+            </Value>
+            <Value property="Delay Amount"  type="number" >
+                0
+            </Value>
+            <Value property="Delay Feedback"  type="number" >
+                0.7186000347137451171875
+            </Value>
+            <Value property="Delay Pingpong"  type="number" >
+                0
+            </Value>
+            <Value property="Delay Time"  type="number" >
+                0
+            </Value>
+        </Object>
+        <Object name="transport" />
+    </Properties>
+</JukeboxPatch>
