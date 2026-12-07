@@ -58,6 +58,7 @@ Run **`start_controller.bat`** (or `.\.venv\Scripts\python.exe server.py`) and o
 - `dub_engine.py` — 8-channel dub techno sequencer, scenes, `AUTO PERFORM`, and `.mid` export
 - `sound_presets.py` — MIDI CC Sound Designer presets for `Monotone`, `Europa`, and `The Echo`
 - `patches/` — native Reason 14 patches (`.kong`, `.repatch`)
+- `tracks/Deep_Detroit_Signals_122bpm.mid` — full 160-bar (~5:08) 6-track dub techno arrangement (`tracks/generate_full_arrangement.py`)
 - `exports/dub_techno_reason14.mid` — pre-exported 128-bar multi-track MIDI arrangement
 - `DubTechno_Reason14_Master.reasonfree` — pre-mixed Reason 14 Free template
 - `REASON_MCP_SETUP.md` — setup guide for bidirectional MCP control via `reason-mcp`

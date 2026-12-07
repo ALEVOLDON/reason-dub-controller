@@ -55,6 +55,7 @@ python -m venv .venv
 - `dub_engine.py` — 8-канальный секвенсор, сцены, `AUTO PERFORM` и экспорт `.mid`
 - `sound_presets.py` — MIDI CC пресеты Sound Designer для `Monotone`, `Europa` и `The Echo`
 - `patches/` — нативные патчи Reason 14 (`.kong`, `.repatch`)
+- `tracks/Deep_Detroit_Signals_122bpm.mid` — полноценная 160-тактовая (~5:08) 6-дорожечная даб-техно аранжировка (`tracks/generate_full_arrangement.py`)
 - `exports/dub_techno_reason14.mid` — готовый 128-тактовый мультитрековый MIDI-файл
 - `DubTechno_Reason14_Master.reasonfree` — готовый шаблон проекта Reason 14 Free
 - `REASON_MCP_SETUP.md` — гайд по подключению двустороннего MCP-управления (`reason-mcp`)
