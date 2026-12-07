@@ -1,9 +1,9 @@
 # Инструкция по подключению Reason 14 Free к Antigravity через MCP (`reason-mcp`)
 
 ## Что уже установлено автоматически
-- MCP-сервер установлен в `C:\Users\alevo\.gemini\antigravity\scratch\reason-mcp` (в изолированном `.venv`, лишние скрипты `scripts/` удалены).
-- Remote-кодек и карты (`Claude MCP` и `Claude MCP Mixer`) скопированы в `%APPDATA%\Propellerhead Software\Remote`.
-- Сервер `reason` прописан в `C:\Users\alevo\.gemini\config\mcp_config.json`.
+- MCP-сервер устанавливается в `%USERPROFILE%\.gemini\antigravity\scratch\reason-mcp` (в изолированном `.venv`, папка `scripts/` удаляется).
+- Remote-кодек и карты (`Claude MCP` и `Claude MCP Mixer`) копируются в `%APPDATA%\Propellerhead Software\Remote`.
+- Сервер `reason` прописывается в `%USERPROFILE%\.gemini\config\mcp_config.json`.
 
 ---
 
@@ -64,4 +64,4 @@
 2. Удали две папки в `%APPDATA%\Propellerhead Software\Remote`:
    - `Codecs\Lua Codecs\Claude`
    - `Maps\Claude`
-3. Удали блок `"reason"` из `C:\Users\alevo\.gemini\config\mcp_config.json` и папку `C:\Users\alevo\.gemini\antigravity\scratch\reason-mcp`.
+3. Удали блок `"reason"` из `%USERPROFILE%\.gemini\config\mcp_config.json` и папку `%USERPROFILE%\.gemini\antigravity\scratch\reason-mcp`.
