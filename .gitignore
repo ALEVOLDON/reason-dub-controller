@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 loopMIDI_installer/
+presentation/_build/

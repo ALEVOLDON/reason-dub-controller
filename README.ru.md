@@ -2,6 +2,9 @@
 
 Живой 8-канальный MIDI-секвенсор, веб-пульт и генератор даб-техно аранжировок для **Reason 14 Free** (Windows + `loopMIDI`).
 
+### Видео-презентация
+- **1080p HD промо (английская озвучка + русские субтитры):** [presentation/reason_dub_controller_promo.mp4](presentation/reason_dub_controller_promo.mp4) ([субтитры `.srt`](presentation/reason_dub_controller_promo.ru.srt))
+
 В комплект входят:
 - **Живой даб-техно движок (`dub_engine.py`)** — 6 музыкальных партий + 2 канала FX-автоматизации, 5 сцен (`intro`, `deep_groove`, `dub_breakdown`, `peak`, `outro`), режим **`AUTO PERFORM`** (128-тактовая хореография сцен, пресетов и `DUB THROW!`), кнопка **`KNOB FX (CC)`** (переключение в чистый режим нот) и экспорт в `.mid`.
 - **Локальный веб-пульт + JSON API (`server.py`)** — управление в браузере (`http://127.0.0.1:8765`) и по HTTP API.

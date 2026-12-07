@@ -4,6 +4,9 @@
 
 A live 8-channel MIDI sequencer, local web console, and dub techno arrangement generator for **Reason 14 Free** (Windows + `loopMIDI`).
 
+### Video Presentation
+- **1080p HD Promo (English narration + Russian subtitles):** [presentation/reason_dub_controller_promo.mp4](presentation/reason_dub_controller_promo.mp4) ([Russian `.srt` subtitles](presentation/reason_dub_controller_promo.ru.srt))
+
 ### What's Included
 - **Live Dub Techno Engine (`dub_engine.py`)** — 6 musical parts + 2 FX automation channels, 5 arrangement scenes (`intro`, `deep_groove`, `dub_breakdown`, `peak`, `outro`), **`AUTO PERFORM`** mode (128-bar automated choreography of scenes, presets, and `DUB THROW!` transitions), **`KNOB FX (CC)`** bypass toggle (send pure MIDI notes without touching your patches), and multi-track `.mid` export.
 - **Local Web Console & HTTP JSON API (`server.py`)** — browser performance UI (`http://127.0.0.1:8765`) plus JSON API for external/AI control.
