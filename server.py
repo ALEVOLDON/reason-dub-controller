@@ -75,6 +75,7 @@ HTML_PAGE = r"""<!doctype html>
       <button class="primary" id="playBtn">PLAY</button>
       <button class="stop" id="stopBtn">STOP</button>
       <button id="autoPerformBtn">AUTO PERFORM: OFF</button>
+      <button id="sendCcBtn">KNOB FX (CC): ON</button>
       <button class="throw" id="throwBtn">DUB THROW!</button>
       <button id="exportBtn">Export 128-bar .MID</button>
     </div>
@@ -171,6 +172,9 @@ function render(s) {
   const apb = $("autoPerformBtn");
   apb.textContent = s.auto_perform ? "AUTO PERFORM: ON" : "AUTO PERFORM: OFF";
   apb.className = s.auto_perform ? "active" : "";
+  const ccb = $("sendCcBtn");
+  ccb.textContent = s.send_cc ? "KNOB FX (CC): ON" : "KNOB FX (CC): OFF (NOTES ONLY)";
+  ccb.className = s.send_cc ? "active" : "muted";
 
   // Scenes
   const sr = $("scenesRow");
@@ -255,8 +259,15 @@ $("refreshPorts").onclick = () => api("/api/state").then(render);
 $("autoArrange").onchange = () => api("/api/state", { auto_arrange: $("autoArrange").checked }).then(render);
 $("autoPerformBtn").onclick = () => {
   const next = !(lastState && lastState.auto_perform);
-  api("/api/state", { auto_perform: next }).then(s => {
+  api("/api/state", { auto_perform: next, ...(next ? { send_cc: true } : {}) }).then(s => {
     $("msg").textContent = next ? "AUTO PERFORM ON: scenes, presets & dub throws automated!" : "AUTO PERFORM OFF";
+    render(s);
+  }).catch(e => $("msg").textContent = e.message);
+};
+$("sendCcBtn").onclick = () => {
+  const next = !(lastState && lastState.send_cc);
+  api("/api/state", { send_cc: next }).then(s => {
+    $("msg").textContent = next ? "KNOB FX (CC) ON: controller automates synth & FX knobs" : "KNOB FX (CC) OFF: sending pure MIDI notes only (your patches stay untouched)";
     render(s);
   }).catch(e => $("msg").textContent = e.message);
 };

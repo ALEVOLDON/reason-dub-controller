@@ -72,6 +72,7 @@ class DubState:
     scene: str = "deep_groove"
     auto_arrange: bool = False
     auto_perform: bool = False
+    send_cc: bool = True         # When False, sends only MIDI notes (never touches synth/FX knobs)
     chord_cutoff: int = 46       # 0..127 warm dark base cutoff for Europa #1
     chord_res: int = 18          # 0..127 low resonance to avoid digital ringing
     dub_delay_send: int = 56     # 0..127 The Echo Feedback (Ch5)
@@ -314,8 +315,8 @@ def generate_step_events(
         if (bar % 8 == 7) and step == 8:
             notes.append((7, state.root_note + 19, 62, 10.0))
 
-    # --- 5. CC AUTOMATION (sent every 2 steps for smooth, low-jitter MIDI) ---
-    if step % 2 == 0:
+    # --- 7. CC AUTOMATION (sent every 2 steps for smooth, low-jitter MIDI) ---
+    if state.send_cc and step % 2 == 0:
         cutoff = int(
             state.chord_cutoff
             + scene_cutoff_offset
@@ -496,7 +497,7 @@ class ReasonDubController:
 
     def _run_auto_perform_step_unlocked(self, bar: int, step: int) -> None:
         """Automatically switch Sound Designer presets and trigger dub throws across the 128-bar arc."""
-        if not self.state.auto_perform:
+        if not self.state.auto_perform or not self.state.send_cc:
             return
         bar_in_cycle = bar % 128
         # Trigger automatic dub throws 1 bar before major transitions
@@ -544,6 +545,10 @@ class ReasonDubController:
                     # Apply the preset matching the current bar immediately if port is connected
                     if self._port is not None:
                         self._run_auto_perform_step_unlocked(self.state.current_bar, 0)
+            if "send_cc" in patch:
+                self.state.send_cc = bool(patch["send_cc"])
+                if not self.state.send_cc:
+                    self.state.auto_perform = False
             if "chord_cutoff" in patch:
                 self.state.chord_cutoff = max(0, min(127, int(patch["chord_cutoff"])))
             if "chord_res" in patch:
@@ -573,6 +578,7 @@ class ReasonDubController:
                 "scene": get_scene_for_bar(s.current_bar % 128) if s.auto_arrange else s.scene,
                 "auto_arrange": s.auto_arrange,
                 "auto_perform": s.auto_perform,
+                "send_cc": s.send_cc,
                 "chord_cutoff": s.chord_cutoff,
                 "chord_res": s.chord_res,
                 "dub_delay_send": s.dub_delay_send,
