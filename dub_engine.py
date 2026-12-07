@@ -8,6 +8,8 @@ Channel layout (Hardware Interface -> Advanced MIDI Bus A):
   Ch 4 (3): Europa #2  - Tape / Atmospheric Pad
   Ch 5 (4): The Echo   - Tape Dub Delay (Feedback, Filter, Drive, Wobble)
   Ch 6 (5): RV7000     - Dub Reverb (Decay, HF Damp)
+  Ch 7 (6): Europa #3  - Polyrhythmic Detroit Arp / Pluck
+  Ch 8 (7): Europa #4  - Tape Atmosphere / Transition Sweeps
 """
 
 from __future__ import annotations
@@ -80,6 +82,8 @@ class DubState:
             "bass": False,
             "chords": False,
             "pad": False,
+            "arp": False,
+            "fx": False,
         }
     )
     playing: bool = False
@@ -283,6 +287,32 @@ def generate_step_events(
             for n in pad_notes:
                 notes.append((3, n, pad_vel, 62.0))
 
+    # --- 5. POLYRHYTHMIC DETROIT ARP / PLUCK (Ch 7 -> Europa #3, channel index 6) ---
+    if not state.mutes.get("arp", False) and scene in ("deep_groove", "dub_breakdown", "peak"):
+        arp_scale = [0, 3, 7, 10, 12]
+        arp_root = state.root_note + 12  # C4
+        if scene == "peak":
+            if total_steps % 3 == 0:
+                deg = arp_scale[(total_steps // 3) % len(arp_scale)]
+                vel = 68 + ((total_steps // 3) % 4) * 8
+                notes.append((6, arp_root + deg, vel, 0.7))
+        elif scene == "dub_breakdown":
+            if total_steps % 6 == 2:
+                deg = arp_scale[(total_steps // 6) % len(arp_scale)]
+                notes.append((6, arp_root + deg, 64, 1.4))
+        elif scene == "deep_groove":
+            if total_steps % 5 == 0 and step not in (0, 8):
+                deg = arp_scale[(total_steps // 5) % len(arp_scale)]
+                notes.append((6, arp_root + deg, 58, 0.8))
+
+    # --- 6. ATMOSPHERE / TRANSITION TEXTURE (Ch 8 -> Europa #4, channel index 7) ---
+    if not state.mutes.get("fx", False):
+        if step == 0 and (bar % 8 == 0):
+            fx_root = state.root_note + 24  # C5 airy overtone
+            notes.append((7, fx_root, 42, 120.0))
+        if (bar % 8 == 7) and step == 8:
+            notes.append((7, state.root_note + 19, 62, 10.0))
+
     # --- 5. CC AUTOMATION (sent every 2 steps for smooth, low-jitter MIDI) ---
     if step % 2 == 0:
         cutoff = int(
@@ -308,6 +338,15 @@ def generate_step_events(
         # Ch 4 (Europa #2): dark slow pad filter breathing
         pad_cutoff = max(18, min(78, int(42 + lfo * 14)))
         ccs.append((3, CC_PAD_FILTER_FREQ, pad_cutoff))
+
+        # Ch 7 (Europa #3 Arp): filter movement across scenes
+        arp_cutoff = max(24, min(92, int(48 + lfo_fast * 18 + (16 if scene == "peak" else 0))))
+        ccs.append((6, CC_EUROPA_FILTER_FREQ, arp_cutoff))
+        ccs.append((6, CC_EUROPA_FILTER_RES, 18))
+
+        # Ch 8 (Europa #4 FX): slow atmospheric filter sweep
+        fx_cutoff = max(18, min(88, int(38 + lfo * 24 + (20 if (bar % 8 == 7) else 0))))
+        ccs.append((7, CC_EUROPA_FILTER_FREQ, fx_cutoff))
 
         # Ch 5 (The Echo) & Ch 6 (RV7000 MkII) Dub FX automation (warm dark tape tail)
         echo_fb = max(20, min(104, int(state.dub_delay_send + (scene_delay_offset // 2) + (36 if throw_active else 0))))
@@ -377,7 +416,7 @@ class ReasonDubController:
             except Exception:
                 pass
         self._active_notes.clear()
-        for ch in range(6):
+        for ch in range(8):
             try:
                 self._port.send(mido.Message("control_change", channel=ch, control=123, value=0))
             except Exception:
@@ -600,9 +639,11 @@ class ReasonDubController:
             "Ch4_Europa_DubPad",
             "Ch5_TheEcho_Delay",
             "Ch6_RV7000_Reverb",
+            "Ch7_Europa_DetroitArp",
+            "Ch8_Europa_AtmoFX",
         ]
         # Collect absolute-tick events per channel
-        ch_events: Dict[int, List[Tuple[int, int, mido.Message]]] = {i: [] for i in range(6)}
+        ch_events: Dict[int, List[Tuple[int, int, mido.Message]]] = {i: [] for i in range(8)}
         rng = random.Random(909)
 
         for bar in range(bars):
@@ -629,7 +670,7 @@ class ReasonDubController:
                         (off_tick, 0, mido.Message("note_off", channel=ch, note=note, velocity=0))
                     )
 
-        for ch in range(6):
+        for ch in range(8):
             tr = mido.MidiTrack()
             tr.append(mido.MetaMessage("track_name", name=track_names[ch], time=0))
             events = sorted(ch_events[ch], key=lambda item: (item[0], item[1]))

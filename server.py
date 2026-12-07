@@ -65,7 +65,7 @@ HTML_PAGE = r"""<!doctype html>
       <h1>REASON 14 // DUB TECHNO CONTROLLER</h1>
       <div class="status" id="statusLine">STOPPED | BAR 0 | STEP 0</div>
     </div>
-    <span class="badge">6-CH ADVANCED MIDI BUS A</span>
+    <span class="badge">8-CH ADVANCED MIDI BUS A</span>
   </header>
 
   <div class="card">
@@ -91,7 +91,7 @@ HTML_PAGE = r"""<!doctype html>
   </div>
 
   <div class="card">
-    <strong style="display:block; margin-bottom:10px;">CHANNEL MUTES (Bus A Ch 1-4)</strong>
+    <strong style="display:block; margin-bottom:10px;">CHANNEL MUTES (Bus A Ch 1-4, 7-8)</strong>
     <div class="row" id="mutesRow"></div>
   </div>
 
@@ -182,7 +182,14 @@ function render(s) {
   // Mutes
   const mr = $("mutesRow");
   mr.innerHTML = "";
-  [["drums","Ch1 Drums"],["bass","Ch2 Sub Bass"],["chords","Ch3 Dub Chords"],["pad","Ch4 Pad"]].forEach(([k, label]) => {
+  [
+    ["drums","Ch1 Drums"],
+    ["bass","Ch2 Sub Bass"],
+    ["chords","Ch3 Dub Chords"],
+    ["pad","Ch4 Pad"],
+    ["arp","Ch7 Detroit Arp"],
+    ["fx","Ch8 Atmo FX"],
+  ].forEach(([k, label]) => {
     const b = document.createElement("button");
     const muted = !!(s.mutes && s.mutes[k]);
     b.textContent = muted ? `${label} [MUTED]` : label;
