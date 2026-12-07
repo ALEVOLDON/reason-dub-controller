@@ -53,49 +53,49 @@ SOUND_PRESETS: Dict[str, Dict[str, dict]] = {
             "label": "Basic Channel Stab",
             "channel": 2,
             "ccs": [
-                (74, 54),  # Filter Freq
-                (71, 46),  # Filter Reso
-                (73, 0),   # Amp Attack
-                (75, 42),  # Amp Decay
-                (72, 40),  # Amp Release
+                (74, 44),  # Filter Freq (warm & dark)
+                (71, 18),  # Filter Reso (low, no metallic ringing)
+                (73, 2),   # Amp Attack
+                (75, 40),  # Amp Decay
+                (72, 38),  # Amp Release
             ],
-            "state_sync": {"chord_cutoff": 54, "chord_res": 46},
+            "state_sync": {"chord_cutoff": 44, "chord_res": 18},
         },
         "deepchord_warm": {
             "label": "DeepChord Warm",
             "channel": 2,
             "ccs": [
-                (74, 64),
-                (71, 30),
-                (73, 10),
-                (75, 64),
-                (72, 68),
+                (74, 52),
+                (71, 12),
+                (73, 12),
+                (75, 60),
+                (72, 64),
             ],
-            "state_sync": {"chord_cutoff": 64, "chord_res": 30},
+            "state_sync": {"chord_cutoff": 52, "chord_res": 12},
         },
         "detroit_bright": {
-            "label": "Detroit Bright",
+            "label": "Detroit Warm Bright",
             "channel": 2,
             "ccs": [
-                (74, 80),
-                (71, 60),
+                (74, 66),
+                (71, 28),
                 (73, 0),
                 (75, 34),
                 (72, 30),
             ],
-            "state_sync": {"chord_cutoff": 80, "chord_res": 60},
+            "state_sync": {"chord_cutoff": 66, "chord_res": 28},
         },
         "underwater": {
             "label": "Underwater Dub",
             "channel": 2,
             "ccs": [
-                (74, 32),
-                (71, 52),
+                (74, 28),
+                (71, 16),
                 (73, 14),
-                (75, 70),
-                (72, 76),
+                (75, 66),
+                (72, 74),
             ],
-            "state_sync": {"chord_cutoff": 32, "chord_res": 52},
+            "state_sync": {"chord_cutoff": 28, "chord_res": 16},
         },
     },
     "europa_pad": {
@@ -120,46 +120,46 @@ SOUND_PRESETS: Dict[str, Dict[str, dict]] = {
             "label": "Classic Tape Dub",
             "channel": 4,
             "ccs": [
-                (14, 72),  # Feedback
-                (17, 54),  # Diffuse Spread
-                (18, 42),  # Diffuse Amount
-                (19, 44),  # Drive
-                (21, 58),  # Filter Freq
-                (22, 36),  # Filter Reso
-                (24, 34),  # Wobble
+                (14, 62),  # Feedback
+                (17, 42),  # Diffuse Spread
+                (18, 28),  # Diffuse Amount (less metallic smear)
+                (19, 30),  # Warm Drive
+                (21, 44),  # Dark Filter Freq
+                (22, 8),   # Very low Filter Reso (no ringing!)
+                (24, 24),  # Subtle Wobble
                 (28, 36),  # Ducking
             ],
-            "state_sync": {"dub_delay_send": 72},
+            "state_sync": {"dub_delay_send": 62},
         },
         "infinite_wash": {
             "label": "Infinite Dub Wash",
             "channel": 4,
             "ccs": [
-                (14, 102),  # High Feedback
-                (17, 86),   # Wide Diffuse
-                (18, 74),   # Heavy Diffuse
-                (19, 58),   # Warm Drive
-                (21, 46),   # Darker Filter
-                (22, 52),   # Resonant tail
-                (24, 48),   # Tape Wobble
-                (28, 48),   # Ducking
+                (14, 92),  # High Feedback
+                (17, 64),  # Wide Diffuse
+                (18, 48),  # Diffuse
+                (19, 38),  # Warm Drive
+                (21, 36),  # Darker Filter
+                (22, 12),  # Low Reso
+                (24, 36),  # Tape Wobble
+                (28, 48),  # Ducking
             ],
-            "state_sync": {"dub_delay_send": 102},
+            "state_sync": {"dub_delay_send": 92},
         },
         "tight_dub": {
             "label": "Tight Minimal Echo",
             "channel": 4,
             "ccs": [
-                (14, 52),
-                (17, 30),
-                (18, 22),
-                (19, 30),
-                (21, 74),
-                (22, 24),
-                (24, 18),
+                (14, 46),
+                (17, 24),
+                (18, 16),
+                (19, 22),
+                (21, 56),
+                (22, 6),
+                (24, 14),
                 (28, 28),
             ],
-            "state_sync": {"dub_delay_send": 52},
+            "state_sync": {"dub_delay_send": 46},
         },
     },
 }

@@ -69,11 +69,11 @@ class DubState:
     root_note: int = 48          # C3 (sub bass plays root_note - 12 = C2 = 36)
     scene: str = "deep_groove"
     auto_arrange: bool = False
-    chord_cutoff: int = 62       # 0..127 base cutoff for Europa #1
-    chord_res: int = 44          # 0..127 resonance for Europa #1
-    dub_delay_send: int = 58     # 0..127 The Echo Feedback (Ch5)
-    dub_reverb_send: int = 52    # 0..127 RV7000 Decay (Ch6)
-    filter_lfo_depth: int = 24   # 0..50 slow organic filter sweep
+    chord_cutoff: int = 46       # 0..127 warm dark base cutoff for Europa #1
+    chord_res: int = 18          # 0..127 low resonance to avoid digital ringing
+    dub_delay_send: int = 56     # 0..127 The Echo Feedback (Ch5)
+    dub_reverb_send: int = 50    # 0..127 RV7000 Decay (Ch6)
+    filter_lfo_depth: int = 16   # 0..50 gentle organic filter sweep
     mutes: Dict[str, bool] = field(
         default_factory=lambda: {
             "drums": False,
@@ -98,14 +98,14 @@ class DubState:
 
 
 def build_minor9_chord(root: int, inversion: int = 0) -> List[int]:
-    """Classic Detroit/Berlin dub techno minor 9th voicing."""
-    # Root, minor 3rd, 5th, minor 7th, 9th
-    intervals = [0, 3, 7, 10, 14]
+    """Warm, clean 4-note Detroit/Berlin dub techno minor 7th voicing."""
+    # Root, minor 3rd, 5th, minor 7th (cleaner and less metallic than dense 5-note stacks)
+    intervals = [0, 3, 7, 10]
     notes = [root + i for i in intervals]
     if inversion == 1:
         notes[0] += 12
     elif inversion == 2:
-        notes = [root + 3, root + 7, root + 10, root + 14, root + 17]  # m11 color
+        notes = [root + 3, root + 7, root + 10, root + 14]  # soft m9 without root clutter
     return sorted(notes)
 
 
@@ -293,32 +293,32 @@ def generate_step_events(
         )
         cutoff = max(16, min(120, cutoff))
 
-        res = max(10, min(115, int(state.chord_res + lfo_fast * 8)))
-        amp_rel = 88 if scene in ("dub_breakdown", "outro") else 46
+        res = max(6, min(72, int(state.chord_res + lfo_fast * 4)))
+        amp_rel = 82 if scene in ("dub_breakdown", "outro") else 42
 
         # Ch 3 (Europa #1): Filter Freq, Resonance, Release
         ccs.append((2, CC_EUROPA_FILTER_FREQ, cutoff))
         ccs.append((2, CC_EUROPA_FILTER_RES, res))
         ccs.append((2, CC_EUROPA_AMP_RELEASE, amp_rel))
 
-        # Ch 2 (Monotone): subtle sub filter movement
-        sub_cutoff = max(24, min(72, int(44 + lfo * 10)))
+        # Ch 2 (Monotone): warm sub filter movement
+        sub_cutoff = max(20, min(54, int(34 + lfo * 8)))
         ccs.append((1, CC_MONOTONE_FILTER_FREQ, sub_cutoff))
 
-        # Ch 4 (Europa #2): slow pad filter breathing
-        pad_cutoff = max(20, min(108, int(58 + lfo * 22)))
+        # Ch 4 (Europa #2): dark slow pad filter breathing
+        pad_cutoff = max(18, min(78, int(42 + lfo * 14)))
         ccs.append((3, CC_PAD_FILTER_FREQ, pad_cutoff))
 
-        # Ch 5 (The Echo) & Ch 6 (RV7000 MkII) Dub FX automation
-        echo_fb = max(20, min(114, int(state.dub_delay_send + (scene_delay_offset // 2) + (42 if throw_active else 0))))
-        echo_filter = max(24, min(112, int(58 + lfo * 18 + (24 if throw_active else 0))))
-        echo_drive = 72 if throw_active else 42
+        # Ch 5 (The Echo) & Ch 6 (RV7000 MkII) Dub FX automation (warm dark tape tail)
+        echo_fb = max(20, min(104, int(state.dub_delay_send + (scene_delay_offset // 2) + (36 if throw_active else 0))))
+        echo_filter = max(20, min(78, int(44 + lfo * 12 + (18 if throw_active else 0))))
+        echo_drive = 52 if throw_active else 28
         ccs.append((4, CC_ECHO_FEEDBACK, echo_fb))
         ccs.append((4, CC_ECHO_FILTER_FREQ, echo_filter))
         ccs.append((4, CC_ECHO_DRIVE, echo_drive))
 
-        rv_decay = max(20, min(118, int(state.dub_reverb_send + (scene_reverb_offset // 2) + (20 if throw_active else 0))))
-        rv_damp = 46 if scene in ("dub_breakdown", "peak") else 68
+        rv_decay = max(24, min(110, int(state.dub_reverb_send + (scene_reverb_offset // 2) + (18 if throw_active else 0))))
+        rv_damp = 78 if scene in ("dub_breakdown", "peak") else 92
         ccs.append((5, CC_RV7000_DECAY, rv_decay))
         ccs.append((5, CC_RV7000_HF_DAMP, rv_damp))
 
