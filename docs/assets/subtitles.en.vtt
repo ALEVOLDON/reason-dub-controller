@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:12.050
+Hey everyone — welcome to Reason 14 Dub Techno Controller, an open-source eight-channel live MIDI sequencer and browser console built for Reason 14 Free.
+
+2
+00:00:13.400 --> 00:00:28.690
+A lightweight Python engine streams real-time notes and CC automation through loopMIDI straight into Bus A: Kong 909 drums, Monotone sub bass, four Europa synths, The Echo tape delay, and RV7000 reverb.
+
+3
+00:00:30.040 --> 00:00:45.660
+Let's see it live. Pick ReasonBridge, hit Play, and Reason 14 locks straight into the groove. Jump into Deep Groove and switch Sound Designer presets on the fly — Deep Sub, Basic Channel Stab, and Classic Tape Dub.
+
+4
+00:00:47.010 --> 00:01:03.010
+Sweep the chord cutoff and delay send smoothly, slam DUB THROW for that signature tape echo wash, mute the drums in Dub Breakdown, drop into Peak, and export a full 128-bar MIDI arrangement in one click.
+
+5
+00:01:04.360 --> 00:01:19.270
+Pair it with reason-MCP for full bidirectional control on Reason 14.1 — right now we're linked live to 220 rack parameters and 505 SSL mixer controls, dialed in by exact Hertz and decibels.
+
+6
+00:01:20.620 --> 00:01:34.470
+Everything is open source under MIT — the Reason 14 master template, six custom dub patches, web console, and MIDI arrangements. Launch start_controller.bat and start jamming.

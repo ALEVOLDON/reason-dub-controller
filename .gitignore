@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 loopMIDI_installer/
 presentation/_build/
+presentation/_build_review/
+presentation/_build_review_en/
+.env
