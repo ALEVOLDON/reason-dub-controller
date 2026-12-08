@@ -97,6 +97,43 @@
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
       gap: 10px; padding: 12px 6px 2px; font-size: 13px; color: var(--muted);
     }
+    video::cue {
+      font-size: 0.78em;
+      background-color: rgba(8, 10, 14, 0.78);
+      color: #eef3f8;
+    }
+    .sub-bar {
+      margin-top: 10px;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 8px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      color: #dce5f0;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sub-bar.hidden { display: none; }
+    .sub-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sub-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sub-btn.active {
+      background: rgba(44, 197, 163, 0.16);
+      color: var(--teal);
+      border-color: var(--teal);
+    }
 
     /* Sections */
     section { padding: 56px 0; border-top: 1px solid rgba(42, 51, 64, 0.55); }
@@ -181,17 +218,23 @@
 
       <!-- VIDEO PRESENTATION -->
       <div class="media-frame" id="video">
-        <video controls preload="metadata" playsinline poster="assets/video-poster.png">
+        <video id="promoVideo" controls preload="metadata" playsinline poster="assets/video-poster.png">
           <source src="assets/reason_dub_controller_promo.mp4" type="video/mp4" />
           <track kind="subtitles" srclang="en" label="English" src="assets/subtitles.en.vtt" />
-          <track kind="subtitles" srclang="ru" label="Русский" src="assets/subtitles.ru.vtt" default />
+          <track kind="subtitles" srclang="ru" label="Русский" src="assets/subtitles.ru.vtt" />
         </video>
+        <div class="sub-bar" id="subBar">Русские субтитры появятся здесь при воспроизведении</div>
         <div class="media-caption">
           <span>
             <span data-lang="en">1080p HD Live Review — Gemini 3.8 Flash TTS Voiceover + Live Screencast &amp; 122 BPM Dub Techno Mix (1:35)</span>
             <span data-lang="ru">1080p HD Живой обзор — озвучка Gemini 3.8 Flash TTS + живой скринкаст и 122 BPM даб-техно микс (1:35)</span>
           </span>
-          <a href="assets/reason_dub_controller_promo.mp4" download>Download MP4 (4.8 MB)</a>
+          <div class="sub-controls">
+            <button class="sub-btn active" data-sub="ru">RU Sub</button>
+            <button class="sub-btn" data-sub="en">EN Sub</button>
+            <button class="sub-btn" data-sub="off">Sub OFF</button>
+            <a href="assets/reason_dub_controller_promo.mp4" download style="margin-left:8px;">Download MP4 (4.8 MB)</a>
+          </div>
         </div>
       </div>
     </div>
@@ -290,6 +333,73 @@ start_controller.bat</pre>
       document.body.classList.toggle("ru");
       btn.textContent = document.body.classList.contains("ru") ? "EN / RU" : "RU / EN";
     };
+
+    // Compact toggleable subtitle bar below video (RU / EN / OFF) — never covers video text
+    const video = document.getElementById("promoVideo");
+    const subBar = document.getElementById("subBar");
+    const subButtons = document.querySelectorAll(".sub-btn");
+    const cueStore = { ru: [], en: [] };
+    let subMode = "ru";
+
+    function parseVttTime(s) {
+      const parts = s.trim().split(":");
+      if (parts.length === 3) {
+        return Number(parts[0]) * 3600 + Number(parts[1]) * 60 + Number(parts[2]);
+      }
+      return Number(parts[0]) * 60 + Number(parts[1]);
+    }
+
+    function loadVtt(lang, url) {
+      return fetch(url)
+        .then(r => r.text())
+        .then(text => {
+          const blocks = text.replace(/\r/g, "").split("\n\n");
+          const list = [];
+          for (const b of blocks) {
+            const lines = b.trim().split("\n");
+            const timeLine = lines.find(l => l.includes("-->"));
+            if (!timeLine) continue;
+            const [startStr, endStr] = timeLine.split("-->");
+            const body = lines.slice(lines.indexOf(timeLine) + 1).join(" ").trim();
+            list.push({ start: parseVttTime(startStr), end: parseVttTime(endStr), text: body });
+          }
+          cueStore[lang] = list;
+        })
+        .catch(() => {});
+    }
+
+    Promise.all([
+      loadVtt("ru", "assets/subtitles.ru.vtt"),
+      loadVtt("en", "assets/subtitles.en.vtt"),
+    ]);
+
+    function updateSubtitle() {
+      if (subMode === "off") return;
+      const t = video.currentTime;
+      const list = cueStore[subMode] || [];
+      const hit = list.find(c => t >= c.start && t <= c.end);
+      subBar.textContent = hit ? hit.text : "";
+    }
+
+    video.addEventListener("timeupdate", updateSubtitle);
+    video.addEventListener("loadedmetadata", () => {
+      for (const track of video.textTracks) track.mode = "disabled";
+    });
+
+    subButtons.forEach(b => {
+      b.onclick = () => {
+        subMode = b.dataset.sub;
+        subButtons.forEach(x => x.classList.toggle("active", x === b));
+        subBar.classList.toggle("hidden", subMode === "off");
+        if (subMode === "ru" && video.currentTime === 0) {
+          subBar.textContent = "Русские субтитры появятся здесь при воспроизведении";
+        } else if (subMode === "en" && video.currentTime === 0) {
+          subBar.textContent = "English subtitles will appear here during playback";
+        } else {
+          updateSubtitle();
+        }
+      };
+    });
   </script>
 </body>
 </html>
