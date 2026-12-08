@@ -6,3 +6,4 @@ presentation/_build/
 presentation/_build_review/
 presentation/_build_review_en/
 .env
+*.wav
