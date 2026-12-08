@@ -17,9 +17,10 @@
       --muted: #93a1b3;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       margin: 0;
+      overflow-x: clip;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background:
         radial-gradient(900px 500px at 15% -10%, rgba(240, 138, 36, 0.14), transparent 60%),
@@ -27,32 +28,64 @@
         var(--bg);
       color: var(--text);
       line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
     }
     a { color: var(--teal); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    code {
+      font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
     .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
     /* Top Nav */
     nav {
       position: sticky; top: 0; z-index: 20;
       backdrop-filter: blur(12px);
-      background: rgba(12, 15, 19, 0.82);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(12, 15, 19, 0.86);
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
       display: flex; align-items: center; justify-content: space-between;
-      height: 64px; gap: 16px;
+      min-height: 64px; gap: 16px;
     }
-    .brand { font-weight: 800; letter-spacing: 0.6px; font-size: 15px; display: flex; align-items: center; gap: 10px; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .brand {
+      font-weight: 800; letter-spacing: 0.6px; font-size: 15px;
+      display: flex; align-items: center; gap: 10px;
+      min-width: 0;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; flex-shrink: 0;
+      border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent);
+    }
+    .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-right { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
     .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
-    .nav-links a { color: var(--muted); }
+    .nav-links a { color: var(--muted); white-space: nowrap; }
     .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .lang-btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
     }
     .lang-btn:hover { border-color: var(--accent); }
+    .menu-btn {
+      display: none;
+      align-items: center; justify-content: center;
+      width: 38px; height: 34px;
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      cursor: pointer; padding: 0;
+    }
+    .menu-btn:hover { border-color: var(--accent); }
+    .menu-btn svg { width: 18px; height: 18px; display: block; }
 
     /* Hero */
     .hero { padding: 68px 0 42px; text-align: center; }
@@ -119,6 +152,7 @@
     }
     .sub-bar.hidden { display: none; }
     .sub-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .download-link { margin-left: 8px; white-space: nowrap; }
     .sub-btn {
       background: var(--surface-2);
       color: var(--muted);
@@ -136,22 +170,24 @@
     }
 
     /* Sections */
+    section, #video { scroll-margin-top: 76px; }
     section { padding: 56px 0; border-top: 1px solid rgba(42, 51, 64, 0.55); }
     .sec-kicker {
       font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
       color: var(--teal); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;
     }
-    h2 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 34px); }
+    h2 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; }
     .sec-sub { margin: 0 0 28px; color: var(--muted); max-width: 720px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 20px;
+      min-width: 0;
     }
     .card h3 { margin: 0 0 8px; font-size: 18px; }
-    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: break-word; }
     .tag {
       display: inline-block; font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
       color: var(--accent); margin-bottom: 8px;
@@ -160,8 +196,10 @@
 
     pre {
       margin: 0; padding: 20px; border-radius: 12px; overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       background: #0f1318; border: 1px solid var(--border);
-      font-family: Consolas, monospace; font-size: 14px; color: #d8e2ee;
+      font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px; color: #d8e2ee;
     }
 
     footer {
@@ -173,22 +211,107 @@
     body.ru [data-lang="ru"] { display: initial; }
     body.ru .block[data-lang="ru"] { display: block; }
     body.ru .flex[data-lang="ru"] { display: flex; }
+
+    /* Responsive: Tablet & Mobile Nav */
+    @media (max-width: 860px) {
+      .nav-inner { min-height: 58px; gap: 10px; }
+      .brand { font-size: 13.5px; letter-spacing: 0.4px; }
+      .menu-btn { display: inline-flex; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%; left: 0; right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px 16px 16px;
+        background: rgba(12, 15, 19, 0.97);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      }
+      nav.menu-open .nav-links { display: flex; }
+      .nav-links a {
+        padding: 11px 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .nav-links a:hover, .nav-links a:active {
+        background: var(--surface-2);
+        color: var(--accent);
+      }
+      section, #video { scroll-margin-top: 68px; }
+    }
+
+    /* Responsive: Mobile */
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .hero { padding: 36px 0 28px; }
+      .pill {
+        font-size: 11px; padding: 5px 12px; margin-bottom: 16px;
+        max-width: 100%; justify-content: center; text-align: center;
+      }
+      h1 { font-size: clamp(28px, 8.2vw, 40px); letter-spacing: -0.4px; margin-bottom: 14px; }
+      .lead { font-size: 15.5px; line-height: 1.55; margin-bottom: 24px; }
+      .cta-row { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 28px; }
+      .btn { width: 100%; justify-content: center; padding: 13px 18px; min-height: 46px; font-size: 15px; }
+
+      .media-frame { padding: 8px; border-radius: 12px; margin-bottom: 16px; }
+      .media-frame video, .media-frame img { border-radius: 8px; }
+      .sub-bar { font-size: 13px; padding: 8px 10px; min-height: 38px; margin-top: 8px; }
+      .media-caption {
+        flex-direction: column; align-items: stretch; text-align: left;
+        gap: 10px; padding: 10px 4px 2px; font-size: 12.5px; line-height: 1.45;
+      }
+      .sub-controls { gap: 8px; }
+      .sub-btn { padding: 7px 12px; font-size: 12px; min-height: 34px; }
+      .download-link { margin-left: 0; display: inline-block; padding: 4px 0; }
+
+      section { padding: 36px 0; }
+      h2 { font-size: 23px; }
+      .sec-sub { font-size: 14.5px; margin-bottom: 20px; }
+      .grid-3, .grid-4 { grid-template-columns: 1fr; gap: 12px; }
+      .card { padding: 16px; }
+      .card h3 { font-size: 16.5px; }
+      pre { padding: 14px; font-size: 12px; line-height: 1.5; border-radius: 10px; }
+      footer { padding: 28px 0 40px; font-size: 13px; }
+    }
+
+    @media (max-width: 480px) {
+      .brand-suffix { display: none; }
+      .brand { font-size: 12px; letter-spacing: 0.2px; gap: 7px; }
+      .lang-btn { padding: 5px 8px; font-size: 11.5px; }
+    }
   </style>
 </head>
 <body>
-  <nav>
+  <nav id="topNav">
     <div class="container nav-inner">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>REASON 14 // DUB TECHNO CONTROLLER</span>
+        <span class="brand-text">REASON 14 // DUB TECHNO<span class="brand-suffix"> CONTROLLER</span></span>
       </div>
-      <div class="nav-links">
-        <a href="#video">Video</a>
-        <a href="#console">Console</a>
-        <a href="#channels">8 Channels</a>
-        <a href="#patches">Sound Bank</a>
-        <a href="#quickstart">Quick Start</a>
-        <button class="lang-btn" id="langToggle" title="Switch language">RU / EN</button>
+      <div class="nav-right">
+        <div class="nav-links" id="navLinks">
+          <a href="#video">Video</a>
+          <a href="#console">Console</a>
+          <a href="#channels">8 Channels</a>
+          <a href="#patches">Sound Bank</a>
+          <a href="#quickstart">Quick Start</a>
+        </div>
+        <div class="nav-actions">
+          <button class="lang-btn" id="langToggle" title="Switch language">RU / EN</button>
+          <button class="menu-btn" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -233,7 +356,7 @@
             <button class="sub-btn active" data-sub="ru">RU Sub</button>
             <button class="sub-btn" data-sub="en">EN Sub</button>
             <button class="sub-btn" data-sub="off">Sub OFF</button>
-            <a href="assets/reason_dub_controller_promo.mp4" download style="margin-left:8px;">Download MP4 (4.8 MB)</a>
+            <a class="download-link" href="assets/reason_dub_controller_promo.mp4" download>Download MP4 (4.8 MB)</a>
           </div>
         </div>
       </div>
@@ -333,6 +456,27 @@ start_controller.bat</pre>
       document.body.classList.toggle("ru");
       btn.textContent = document.body.classList.contains("ru") ? "EN / RU" : "RU / EN";
     };
+
+    // Mobile navigation drawer toggle
+    const topNav = document.getElementById("topNav");
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    function closeMenu() {
+      topNav.classList.remove("menu-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+    menuToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = topNav.classList.toggle("menu-open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+    navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", closeMenu));
+    document.addEventListener("click", (e) => {
+      if (!topNav.contains(e.target)) closeMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu();
+    });
 
     // Compact toggleable subtitle bar below video (RU / EN / OFF) — never covers video text
     const video = document.getElementById("promoVideo");
