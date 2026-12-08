@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reason 14 Dub Techno Controller — Live MIDI Sequencer &amp; Sound Bank</title>
+  <meta name="description" content="Open-source 8-channel live MIDI sequencer, web console, custom dub techno sound bank, and bidirectional MCP workflow for Reason 14 Free." />
+  <style>
+    :root {
+      --bg: #0c0f13;
+      --surface: #151a21;
+      --surface-2: #1c232d;
+      --border: #2a3340;
+      --accent: #f08a24;
+      --teal: #2cc5a3;
+      --text: #eaf0f6;
+      --muted: #93a1b3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(240, 138, 36, 0.14), transparent 60%),
+        radial-gradient(800px 500px at 85% 0%, rgba(44, 197, 163, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Nav */
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(12, 15, 19, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.6px; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+
+    /* Hero */
+    .hero { padding: 68px 0 42px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
+      color: var(--accent); background: rgba(240, 138, 36, 0.1);
+      border: 1px solid rgba(240, 138, 36, 0.45);
+      padding: 5px 14px; border-radius: 999px; margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 auto 16px; max-width: 860px;
+      font-size: clamp(32px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.6px;
+    }
+    h1 span { color: var(--accent); }
+    .lead {
+      margin: 0 auto 30px; max-width: 720px;
+      font-size: 18px; color: var(--muted);
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 44px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      transition: transform .12s ease, border-color .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none; }
+    .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    .btn.teal { background: rgba(44, 197, 163, 0.14); border-color: var(--teal); color: var(--teal); }
+
+    /* Video & Screenshot */
+    .media-frame {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      margin-bottom: 24px;
+    }
+    .media-frame video, .media-frame img {
+      width: 100%; display: block; border-radius: 10px; background: #000;
+    }
+    .media-caption {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; padding: 12px 6px 2px; font-size: 13px; color: var(--muted);
+    }
+
+    /* Sections */
+    section { padding: 56px 0; border-top: 1px solid rgba(42, 51, 64, 0.55); }
+    .sec-kicker {
+      font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
+      color: var(--teal); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;
+    }
+    h2 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 34px); }
+    .sec-sub { margin: 0 0 28px; color: var(--muted); max-width: 720px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .tag {
+      display: inline-block; font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
+      color: var(--accent); margin-bottom: 8px;
+    }
+    .tag.teal { color: var(--teal); }
+
+    pre {
+      margin: 0; padding: 20px; border-radius: 12px; overflow-x: auto;
+      background: #0f1318; border: 1px solid var(--border);
+      font-family: Consolas, monospace; font-size: 14px; color: #d8e2ee;
+    }
+
+    footer {
+      padding: 40px 0 60px; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 14px;
+    }
+    [data-lang="ru"] { display: none; }
+    body.ru [data-lang="en"] { display: none; }
+    body.ru [data-lang="ru"] { display: initial; }
+    body.ru .block[data-lang="ru"] { display: block; }
+    body.ru .flex[data-lang="ru"] { display: flex; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>REASON 14 // DUB TECHNO CONTROLLER</span>
+      </div>
+      <div class="nav-links">
+        <a href="#video">Video</a>
+        <a href="#console">Console</a>
+        <a href="#channels">8 Channels</a>
+        <a href="#patches">Sound Bank</a>
+        <a href="#quickstart">Quick Start</a>
+        <button class="lang-btn" id="langToggle" title="Switch language">RU / EN</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="pill">v1.0.0 RELEASE // OPEN SOURCE MIT</div>
+      <h1><span>Reason 14</span> Dub Techno Controller</h1>
+      <p class="lead">
+        <span data-lang="en">An open-source 8-channel live MIDI sequencer, browser performance console, custom 6-patch sound bank, and bidirectional MCP workflow for Reason 14 Free.</span>
+        <span data-lang="ru">Открытый 8-канальный живой MIDI-секвенсор, веб-пульт, фирменный саунд-банк из 6 патчей и двустороннее MCP-управление для Reason 14 Free.</span>
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/ALEVOLDON/reason-dub-controller/releases" target="_blank" rel="noopener">
+          <span data-lang="en">Download v1.0.0 Release</span>
+          <span data-lang="ru">Скачать релиз v1.0.0</span>
+        </a>
+        <a class="btn" href="https://github.com/ALEVOLDON/reason-dub-controller" target="_blank" rel="noopener">
+          GitHub Repository
+        </a>
+        <a class="btn teal" href="#video">
+          <span data-lang="en">Watch Promo Video</span>
+          <span data-lang="ru">Смотреть презентацию</span>
+        </a>
+      </div>
+
+      <!-- VIDEO PRESENTATION -->
+      <div class="media-frame" id="video">
+        <video controls preload="metadata" playsinline poster="assets/console-preview.png">
+          <source src="assets/reason_dub_controller_promo.mp4" type="video/mp4" />
+          <track kind="subtitles" srclang="ru" label="Русский" src="assets/subtitles.ru.vtt" default />
+        </video>
+        <div class="media-caption">
+          <span>
+            <span data-lang="en">1080p HD Presentation — English Neural Voiceover + Russian Subtitles (1:18)</span>
+            <span data-lang="ru">1080p HD Презентация — английская дикторская озвучка + русские субтитры (1:18)</span>
+          </span>
+          <a href="assets/reason_dub_controller_promo.mp4" download>Download MP4 (3.0 MB)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSOLE SCREENSHOT -->
+    <section id="console">
+      <div class="sec-kicker">WEB PERFORMANCE CONSOLE</div>
+      <h2>
+        <span data-lang="en">Live Browser Console &amp; HTTP JSON API</span>
+        <span data-lang="ru">Живой веб-пульт и HTTP JSON API</span>
+      </h2>
+      <p class="sec-sub">
+        <span data-lang="en">Runs locally at <code>http://127.0.0.1:8765</code> with zero heavy dependencies. Switch scenes, trigger dub throws into The Echo, enable 128-bar AUTO PERFORM, or flip KNOB FX off for pure MIDI notes.</span>
+        <span data-lang="ru">Работает локально на <code>http://127.0.0.1:8765</code> без тяжёлых зависимостей. Переключайте сцены, делайте даб-выстрелы в The Echo, включайте AUTO PERFORM на 128 тактов или режим чистых нот KNOB FX OFF.</span>
+      </p>
+      <div class="media-frame">
+        <img src="assets/console-preview.png" alt="Reason 14 Dub Techno Controller Web Console Screenshot" />
+      </div>
+    </section>
+
+    <!-- 8-CHANNEL BUS A -->
+    <section id="channels">
+      <div class="sec-kicker">ADVANCED MIDI BUS A</div>
+      <h2>
+        <span data-lang="en">8-Channel Reason 14 Rack Architecture</span>
+        <span data-lang="ru">8-канальная архитектура рэка Reason 14</span>
+      </h2>
+      <p class="sec-sub">
+        <span data-lang="en">Streams real-time MIDI over <code>loopMIDI</code> (<code>ReasonBridge</code>) into Reason 14 Free, paired with pre-mixed SSL channel strips and optional bidirectional <code>reason-MCP</code> control.</span>
+        <span data-lang="ru">Передаёт MIDI в реальном времени через <code>loopMIDI</code> (<code>ReasonBridge</code>) в Reason 14 Free, в связке со сведённым SSL-микшером и опциональным двусторонним <code>reason-MCP</code>.</span>
+      </p>
+      <div class="grid-4">
+        <div class="card"><span class="tag teal">CH 1</span><h3>Kong Drum Designer</h3><p>909 drums, offbeat open hat, swung 16th closed hats &amp; dub rimshot.</p></div>
+        <div class="card"><span class="tag teal">CH 2</span><h3>Monotone Bass</h3><p>Mono rolling sub bass (190 Hz LP) with SSL compression.</p></div>
+        <div class="card"><span class="tag teal">CH 3</span><h3>Europa #1</h3><p>Warm analog Ladder LP 24dB dub chord stabs routed to Echo &amp; Raum.</p></div>
+        <div class="card"><span class="tag teal">CH 4</span><h3>Europa #2</h3><p>Clean unison analog dub pad with 7s tail and zero ringing.</p></div>
+        <div class="card"><span class="tag">CH 5 (FX)</span><h3>The Echo</h3><p>Tape dub delay automation &amp; instant DUB THROW! feedback surges.</p></div>
+        <div class="card"><span class="tag">CH 6 (FX)</span><h3>RV7000 MkII</h3><p>Dynamic reverb decay and HF damping across arrangement scenes.</p></div>
+        <div class="card"><span class="tag teal">CH 7</span><h3>Europa #3</h3><p>Polyrhythmic 5-step / 3-step Detroit analog arp &amp; pluck.</p></div>
+        <div class="card"><span class="tag teal">CH 8</span><h3>Europa #4</h3><p>Underwater atmospheric bed &amp; transition swells with SSL Gate.</p></div>
+      </div>
+    </section>
+
+    <!-- SOUND BANK & TRACK -->
+    <section id="patches">
+      <div class="sec-kicker">INCLUDED ASSETS</div>
+      <h2>
+        <span data-lang="en">Custom Sound Bank, Full Track &amp; Master Template</span>
+        <span data-lang="ru">Саунд-банк, готовый 5-минутный трек и мастер-шаблон</span>
+      </h2>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag">patches/</span>
+          <h3>6 Native Reason 14 Patches</h3>
+          <p><code>Dub_909_Kit.kong</code>, <code>Dub_Sub_Bass.repatch</code>, <code>Dub_Chord_Stab.repatch</code>, <code>Dub_Deep_Pad.repatch</code>, <code>Detroit_Arp_Pluck.repatch</code>, <code>Dub_Atmo_FX.repatch</code>.</p>
+        </div>
+        <div class="card">
+          <span class="tag teal">tracks/</span>
+          <h3>Deep Detroit Signals (160 Bars)</h3>
+          <p>Complete 5:08 multi-track arrangement (5,381 notes at 122 BPM) with harmonic progression, two breakdowns, fills, and outro — embedded directly inside <code>DubTechno_Reason14_Master.reasonfree</code>.</p>
+        </div>
+        <div class="card">
+          <span class="tag">MCP READY</span>
+          <h3>Bidirectional Mixing via reason-MCP</h3>
+          <p>Tested on Reason 14.1.0 Free alongside <a href="https://github.com/igBerroteran/reason-MCP" target="_blank" rel="noopener">igBerroteran/reason-MCP</a> for live SSL mixer, HPF/LPF, EQ, Gate, Bus Compressor, and exact Hz/dB synth sculpting.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section id="quickstart">
+      <div class="sec-kicker">GET STARTED</div>
+      <h2>Quick Start (Windows + Reason 14 Free)</h2>
+      <pre>git clone https://github.com/ALEVOLDON/reason-dub-controller.git
+cd reason-dub-controller
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 1. Create a virtual MIDI port named "ReasonBridge" in loopMIDI
+# 2. Open DubTechno_Reason14_Master.reasonfree in Reason 14 Free
+# 3. Launch the web console:
+start_controller.bat</pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built by <a href="https://github.com/ALEVOLDON" target="_blank" rel="noopener">ALEVOLDON</a> · MIT License ·
+      <a href="https://github.com/ALEVOLDON/reason-dub-controller" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById("langToggle");
+    btn.onclick = () => {
+      document.body.classList.toggle("ru");
+      btn.textContent = document.body.classList.contains("ru") ? "EN / RU" : "RU / EN";
+    };
+  </script>
+</body>
+</html>
