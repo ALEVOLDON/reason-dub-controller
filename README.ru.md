@@ -5,7 +5,7 @@
 ![Reason 14 Dub Techno Controller](docs/assets/console-preview.png)
 
 ### Сайт-презентация и видео
-- **Сайт-презентация со встроенным HD-видеоплеером и русскими субтитрами:** https://alevoldon.github.io/reason-dub-controller/
+- **Интерактивный сайт-презентация (студийный арт Nano Banana 3, анимации GSAP 3, RU/EN, HD-видео и субтитры):** https://alevoldon.github.io/reason-dub-controller/
 - **Прямой файл MP4 / субтитры:** [presentation/reason_dub_controller_promo.mp4](presentation/reason_dub_controller_promo.mp4) · [субтитры `.srt`](presentation/reason_dub_controller_promo.ru.srt)
 
 В комплект входят:
@@ -61,4 +61,5 @@ python -m venv .venv
 - `tracks/Deep_Detroit_Signals_122bpm.mid` — полноценная 160-тактовая (~5:08) 6-дорожечная даб-техно аранжировка (`tracks/generate_full_arrangement.py`)
 - `exports/dub_techno_reason14.mid` — готовый 128-тактовый мультитрековый MIDI-файл
 - `DubTechno_Reason14_Master.reasonfree` — готовый шаблон проекта Reason 14 Free
+- `docs/` — сайт-презентация для GitHub Pages со студийным артом Nano Banana 3, анимациями GSAP 3 + ScrollTrigger и двуязычным плеером RU/EN
 - `REASON_MCP_SETUP.md` — гайд по подключению двустороннего MCP-управления (`reason-mcp`)
