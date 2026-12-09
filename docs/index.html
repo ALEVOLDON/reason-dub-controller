@@ -3,128 +3,276 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#090c10" />
   <title>Reason 14 Dub Techno Controller — Live MIDI Sequencer &amp; Sound Bank</title>
   <meta name="description" content="Open-source 8-channel live MIDI sequencer, web console, custom dub techno sound bank, and bidirectional MCP workflow for Reason 14 Free." />
+  <meta property="og:title" content="Reason 14 Dub Techno Controller" />
+  <meta property="og:description" content="Open-source 8-channel live MIDI sequencer, browser performance console, 6-patch sound bank, and bidirectional MCP workflow for Reason 14 Free." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/hero-bg.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0c0f13;
-      --surface: #151a21;
-      --surface-2: #1c232d;
-      --border: #2a3340;
+      --bg: #090c10;
+      --surface: #12171f;
+      --surface-2: #19202b;
+      --surface-glass: rgba(18, 23, 31, 0.72);
+      --border: rgba(148, 168, 194, 0.14);
+      --border-strong: rgba(148, 168, 194, 0.26);
       --accent: #f08a24;
+      --accent-glow: rgba(240, 138, 36, 0.28);
       --teal: #2cc5a3;
-      --text: #eaf0f6;
-      --muted: #93a1b3;
+      --teal-glow: rgba(44, 197, 163, 0.24);
+      --text: #eef3f9;
+      --muted: #97a6b9;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       margin: 0;
       overflow-x: clip;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(900px 500px at 15% -10%, rgba(240, 138, 36, 0.14), transparent 60%),
-        radial-gradient(800px 500px at 85% 0%, rgba(44, 197, 163, 0.12), transparent 60%),
-        var(--bg);
+      font-family: var(--font-sans);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
       -webkit-text-size-adjust: 100%;
     }
-    a { color: var(--teal); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a { color: var(--teal); text-decoration: none; transition: color .15s ease; }
+    a:hover { color: #52e2c3; text-decoration: underline; }
     code {
-      font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.9em;
+      font-family: var(--font-mono);
+      font-size: 0.87em;
       background: rgba(255, 255, 255, 0.06);
-      padding: 1px 5px;
-      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #dce6f2;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 
     /* Top Nav */
     nav {
-      position: sticky; top: 0; z-index: 20;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      background: rgba(12, 15, 19, 0.86);
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(9, 12, 16, 0.78);
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
       display: flex; align-items: center; justify-content: space-between;
-      min-height: 64px; gap: 16px;
+      min-height: 66px; gap: 16px;
     }
     .brand {
-      font-weight: 800; letter-spacing: 0.6px; font-size: 15px;
+      font-family: var(--font-display);
+      font-weight: 700; letter-spacing: 0.7px; font-size: 15px;
       display: flex; align-items: center; gap: 10px;
-      min-width: 0;
+      min-width: 0; color: var(--text);
     }
     .brand-dot {
       width: 10px; height: 10px; flex-shrink: 0;
-      border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent), 0 0 24px rgba(240, 138, 36, 0.55);
+      animation: pulseLed 2.8s ease-in-out infinite;
+    }
+    @keyframes pulseLed {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.88); }
     }
     .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nav-right { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+    .nav-right { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
     .nav-links a { color: var(--muted); white-space: nowrap; }
     .nav-links a:hover { color: var(--text); text-decoration: none; }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .lang-btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-      white-space: nowrap;
+      background: rgba(25, 32, 43, 0.85); color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px; padding: 6px 11px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: border-color .15s ease, background .15s ease;
     }
-    .lang-btn:hover { border-color: var(--accent); }
+    .lang-btn:hover { border-color: var(--accent); background: var(--surface-2); }
     .menu-btn {
       display: none;
       align-items: center; justify-content: center;
       width: 38px; height: 34px;
       background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 6px;
+      border: 1px solid var(--border-strong); border-radius: 7px;
       cursor: pointer; padding: 0;
     }
     .menu-btn:hover { border-color: var(--accent); }
     .menu-btn svg { width: 18px; height: 18px; display: block; }
 
-    /* Hero */
-    .hero { padding: 68px 0 42px; text-align: center; }
+    /* Hero Backdrop Wrapper */
+    .hero-wrap {
+      position: relative;
+      overflow: hidden;
+      padding: 82px 0 64px;
+      background:
+        linear-gradient(180deg, rgba(9, 12, 16, 0.42) 0%, rgba(9, 12, 16, 0.64) 55%, var(--bg) 100%),
+        radial-gradient(ellipse 70% 60% at 50% 24%, rgba(9, 12, 16, 0.56) 0%, rgba(9, 12, 16, 0.14) 68%, rgba(9, 12, 16, 0.72) 100%),
+        url("assets/hero-bg.webp") center top / cover no-repeat;
+    }
+    .hero-wrap::before {
+      content: "";
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(540px 320px at 14% 18%, rgba(240, 138, 36, 0.16), transparent 70%),
+        radial-gradient(540px 320px at 86% 22%, rgba(44, 197, 163, 0.14), transparent 70%);
+    }
+    .hero {
+      position: relative; z-index: 2;
+      text-align: center;
+    }
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
-      font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
-      color: var(--accent); background: rgba(240, 138, 36, 0.1);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #ffb25c;
+      background: rgba(240, 138, 36, 0.12);
       border: 1px solid rgba(240, 138, 36, 0.45);
-      padding: 5px 14px; border-radius: 999px; margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 6px 15px; border-radius: 999px; margin-bottom: 22px;
+      box-shadow: 0 0 24px rgba(240, 138, 36, 0.16);
     }
     h1 {
-      margin: 0 auto 16px; max-width: 860px;
-      font-size: clamp(32px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.6px;
+      font-family: var(--font-display);
+      margin: 0 auto 18px; max-width: 880px;
+      font-size: clamp(34px, 5.4vw, 62px);
+      line-height: 1.05; letter-spacing: -1px;
+      text-shadow: 0 8px 34px rgba(0, 0, 0, 0.65);
     }
-    h1 span { color: var(--accent); }
+    h1 span {
+      background: linear-gradient(120deg, #ffb45c 0%, var(--accent) 55%, #ff7b1c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
     .lead {
-      margin: 0 auto 30px; max-width: 720px;
-      font-size: 18px; color: var(--muted);
+      margin: 0 auto 32px; max-width: 720px;
+      font-size: 18px; color: #c4d0df;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
     }
-    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 44px; }
+    .cta-row {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 12px; margin-bottom: 30px;
+    }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 15px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      transition: transform .12s ease, border-color .15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: 10px;
+      font-weight: 700; font-size: 15px;
+      border: 1px solid var(--border-strong);
+      background: rgba(25, 32, 43, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      transition: transform .15s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
     }
-    .btn:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none; }
-    .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
-    .btn.teal { background: rgba(44, 197, 163, 0.14); border-color: var(--teal); color: var(--teal); }
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: rgba(31, 40, 54, 0.92);
+      text-decoration: none;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #f89c36 0%, var(--accent) 100%);
+      color: #0e1013; border-color: #ffae52;
+      box-shadow: 0 10px 28px rgba(240, 138, 36, 0.34);
+    }
+    .btn.primary:hover {
+      box-shadow: 0 14px 34px rgba(240, 138, 36, 0.48);
+      color: #090c10;
+    }
+    .btn.teal {
+      background: rgba(44, 197, 163, 0.14);
+      border-color: rgba(44, 197, 163, 0.55);
+      color: #5ee6c7;
+    }
+    .btn.teal:hover {
+      background: rgba(44, 197, 163, 0.22);
+      border-color: var(--teal);
+      box-shadow: 0 10px 26px rgba(44, 197, 163, 0.22);
+    }
 
-    /* Video & Screenshot */
+    /* Spec Strip */
+    .spec-strip {
+      display: inline-grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 42px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    .spec-item {
+      background: rgba(14, 19, 26, 0.84);
+      padding: 12px 18px;
+      text-align: center;
+    }
+    .spec-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 16px; font-weight: 700;
+      color: var(--text);
+    }
+    .spec-val.amber { color: var(--accent); }
+    .spec-val.teal { color: var(--teal); }
+    .spec-lbl {
+      display: block;
+      font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase;
+      color: var(--muted); margin-top: 2px;
+    }
+
+    /* Video & Screenshot Frames */
     .media-frame {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 14px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset;
       margin-bottom: 24px;
     }
+    .frame-chrome {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 2px 6px 12px;
+      font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+    }
+    .frame-dots { display: flex; align-items: center; gap: 7px; }
+    .frame-dots span {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .frame-dots span:nth-child(1) { background: #e06c65; }
+    .frame-dots span:nth-child(2) { background: var(--accent); }
+    .frame-dots span:nth-child(3) { background: var(--teal); }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--teal); font-weight: 700;
+    }
+    .live-badge::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--teal); box-shadow: 0 0 8px var(--teal);
+    }
     .media-frame video, .media-frame img {
-      width: 100%; display: block; border-radius: 10px; background: #000;
+      width: 100%; display: block; border-radius: 11px; background: #000;
     }
     .media-caption {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
@@ -137,10 +285,10 @@
     }
     .sub-bar {
       margin-top: 10px;
-      padding: 8px 14px;
+      padding: 9px 14px;
       min-height: 40px;
-      border-radius: 8px;
-      background: #0d1117;
+      border-radius: 9px;
+      background: rgba(9, 12, 16, 0.9);
       border: 1px solid var(--border);
       color: #dce5f0;
       font-size: 14px;
@@ -152,17 +300,20 @@
     }
     .sub-bar.hidden { display: none; }
     .sub-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .download-link { margin-left: 8px; white-space: nowrap; }
+    .download-link { margin-left: 8px; white-space: nowrap; font-weight: 600; }
     .sub-btn {
       background: var(--surface-2);
       color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
     }
+    .sub-btn:hover { border-color: var(--border-strong); color: var(--text); }
     .sub-btn.active {
       background: rgba(44, 197, 163, 0.16);
       color: var(--teal);
@@ -170,42 +321,213 @@
     }
 
     /* Sections */
-    section, #video { scroll-margin-top: 76px; }
-    section { padding: 56px 0; border-top: 1px solid rgba(42, 51, 64, 0.55); }
+    section, #video { scroll-margin-top: 78px; }
+    section {
+      padding: 68px 0;
+      border-top: 1px solid var(--border);
+      position: relative;
+    }
     .sec-kicker {
-      font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
-      color: var(--teal); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      color: var(--teal); letter-spacing: 1.2px; text-transform: uppercase;
+      margin-bottom: 10px;
     }
-    h2 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; }
-    .sec-sub { margin: 0 0 28px; color: var(--muted); max-width: 720px; }
+    .sec-kicker::before {
+      content: ""; width: 18px; height: 2px; border-radius: 2px;
+      background: var(--teal);
+    }
+    h2 {
+      font-family: var(--font-display);
+      margin: 0 0 12px; font-size: clamp(25px, 3.2vw, 38px);
+      line-height: 1.15; letter-spacing: -0.5px;
+    }
+    .sec-sub { margin: 0 0 30px; color: var(--muted); max-width: 740px; font-size: 16px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 20px;
-      min-width: 0;
+    /* Visual Showcase Banners */
+    .visual-banner {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 24px;
+      background: var(--surface);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
     }
-    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .visual-banner img {
+      width: 100%; display: block;
+      object-fit: cover;
+      max-height: 360px;
+    }
+    .visual-banner::after {
+      content: "";
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(9, 12, 16, 0.05) 35%, rgba(9, 12, 16, 0.82) 100%);
+    }
+    .banner-overlay {
+      position: absolute; left: 22px; right: 22px; bottom: 18px; z-index: 2;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .banner-title {
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+      letter-spacing: 0.8px; color: #eef3f9;
+      background: rgba(9, 12, 16, 0.72);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 8px;
+    }
+
+    /* Split Showcase for Sound Bank */
+    .split-showcase {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+    .art-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52);
+      min-height: 260px;
+    }
+    .art-card img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+    .art-card::after {
+      content: "";
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, transparent 52%, rgba(9, 12, 16, 0.86) 100%);
+    }
+    .art-meta {
+      position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 2;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .art-meta span {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      color: #eef3f9;
+      background: rgba(9, 12, 16, 0.74);
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px; border-radius: 7px;
+      backdrop-filter: blur(8px);
+    }
+    .featured-panel {
+      background: linear-gradient(160deg, rgba(25, 32, 43, 0.82) 0%, rgba(15, 20, 28, 0.94) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 26px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      gap: 18px;
+    }
+    .featured-panel h3 {
+      font-family: var(--font-display);
+      margin: 0 0 10px; font-size: 24px; line-height: 1.2;
+    }
+    .featured-panel p { margin: 0; color: var(--muted); font-size: 15px; }
+    .mini-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .mini-stat strong {
+      display: block; font-family: var(--font-mono); font-size: 16px; color: var(--accent);
+    }
+    .mini-stat span { font-size: 12px; color: var(--muted); }
+
+    /* Grids & Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 28, 38, 0.86) 0%, rgba(16, 21, 29, 0.94) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+      min-width: 0;
+      transition: transform .16s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(44, 197, 163, 0.42);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36);
+    }
+    .card.fx:hover { border-color: rgba(240, 138, 36, 0.5); }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .led {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 10px var(--teal);
+    }
+    .card.fx .led {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .card h3 {
+      font-family: var(--font-display);
+      margin: 0 0 8px; font-size: 18px;
+    }
     .card p { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: break-word; }
     .tag {
-      display: inline-block; font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
-      color: var(--accent); margin-bottom: 8px;
+      display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      color: var(--accent);
+      background: rgba(240, 138, 36, 0.12);
+      border: 1px solid rgba(240, 138, 36, 0.3);
+      padding: 2px 8px; border-radius: 6px;
     }
-    .tag.teal { color: var(--teal); }
+    .tag.teal {
+      color: var(--teal);
+      background: rgba(44, 197, 163, 0.12);
+      border-color: rgba(44, 197, 163, 0.32);
+    }
 
+    /* Terminal Code Block */
+    .terminal {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #0d1117;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.46);
+    }
+    .terminal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(25, 32, 43, 0.85);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+    }
+    .copy-btn {
+      background: rgba(44, 197, 163, 0.12);
+      color: var(--teal);
+      border: 1px solid rgba(44, 197, 163, 0.4);
+      border-radius: 6px;
+      padding: 4px 11px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .copy-btn:hover { background: rgba(44, 197, 163, 0.24); color: #8af2db; }
     pre {
-      margin: 0; padding: 20px; border-radius: 12px; overflow-x: auto;
+      margin: 0; padding: 20px; overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      background: #0f1318; border: 1px solid var(--border);
-      font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px; color: #d8e2ee;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 13.5px; line-height: 1.65; color: #dbe6f3;
     }
 
     footer {
-      padding: 40px 0 60px; border-top: 1px solid var(--border);
+      padding: 44px 0 60px; border-top: 1px solid var(--border);
       text-align: center; color: var(--muted); font-size: 14px;
     }
+
+    /* Bilingual visibility */
     [data-lang="ru"] { display: none; }
     body.ru [data-lang="en"] { display: none; }
     body.ru [data-lang="ru"] { display: initial; }
@@ -213,6 +535,10 @@
     body.ru .flex[data-lang="ru"] { display: flex; }
 
     /* Responsive: Tablet & Mobile Nav */
+    @media (max-width: 900px) {
+      .split-showcase { grid-template-columns: 1fr; }
+      .art-card { min-height: 220px; }
+    }
     @media (max-width: 860px) {
       .nav-inner { min-height: 58px; gap: 10px; }
       .brand { font-size: 13.5px; letter-spacing: 0.4px; }
@@ -225,11 +551,11 @@
         align-items: stretch;
         gap: 4px;
         padding: 12px 16px 16px;
-        background: rgba(12, 15, 19, 0.97);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        background: rgba(9, 12, 16, 0.97);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
         border-bottom: 1px solid var(--border);
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
       }
       nav.menu-open .nav-links { display: flex; }
       .nav-links a {
@@ -249,17 +575,26 @@
     /* Responsive: Mobile */
     @media (max-width: 640px) {
       .container { padding: 0 16px; }
-      .hero { padding: 36px 0 28px; }
+      .hero-wrap { padding: 42px 0 36px; }
       .pill {
         font-size: 11px; padding: 5px 12px; margin-bottom: 16px;
         max-width: 100%; justify-content: center; text-align: center;
       }
-      h1 { font-size: clamp(28px, 8.2vw, 40px); letter-spacing: -0.4px; margin-bottom: 14px; }
+      h1 { font-size: clamp(28px, 8.4vw, 42px); letter-spacing: -0.5px; margin-bottom: 14px; }
       .lead { font-size: 15.5px; line-height: 1.55; margin-bottom: 24px; }
-      .cta-row { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 28px; }
-      .btn { width: 100%; justify-content: center; padding: 13px 18px; min-height: 46px; font-size: 15px; }
+      .cta-row { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 24px; }
+      .btn { width: 100%; padding: 13px 18px; min-height: 46px; font-size: 15px; }
+      .spec-strip {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+        margin-bottom: 28px;
+      }
+      .spec-item { padding: 10px 12px; }
+      .spec-val { font-size: 14.5px; }
 
-      .media-frame { padding: 8px; border-radius: 12px; margin-bottom: 16px; }
+      .media-frame { padding: 10px; border-radius: 14px; margin-bottom: 16px; }
+      .frame-chrome { font-size: 11px; padding: 2px 2px 10px; }
       .media-frame video, .media-frame img { border-radius: 8px; }
       .sub-bar { font-size: 13px; padding: 8px 10px; min-height: 38px; margin-top: 8px; }
       .media-caption {
@@ -270,19 +605,24 @@
       .sub-btn { padding: 7px 12px; font-size: 12px; min-height: 34px; }
       .download-link { margin-left: 0; display: inline-block; padding: 4px 0; }
 
-      section { padding: 36px 0; }
-      h2 { font-size: 23px; }
-      .sec-sub { font-size: 14.5px; margin-bottom: 20px; }
+      section { padding: 42px 0; }
+      h2 { font-size: 24px; }
+      .sec-sub { font-size: 14.5px; margin-bottom: 22px; }
+      .visual-banner img { max-height: 220px; }
+      .banner-overlay { left: 12px; right: 12px; bottom: 12px; }
+      .banner-title { font-size: 11px; padding: 5px 9px; }
+      .featured-panel { padding: 18px; }
+      .featured-panel h3 { font-size: 20px; }
       .grid-3, .grid-4 { grid-template-columns: 1fr; gap: 12px; }
       .card { padding: 16px; }
       .card h3 { font-size: 16.5px; }
-      pre { padding: 14px; font-size: 12px; line-height: 1.5; border-radius: 10px; }
-      footer { padding: 28px 0 40px; font-size: 13px; }
+      pre { padding: 14px; font-size: 12px; line-height: 1.55; }
+      footer { padding: 30px 0 42px; font-size: 13px; }
     }
 
     @media (max-width: 480px) {
       .brand-suffix { display: none; }
-      .brand { font-size: 12px; letter-spacing: 0.2px; gap: 7px; }
+      .brand { font-size: 12.5px; letter-spacing: 0.2px; gap: 7px; }
       .lang-btn { padding: 5px 8px; font-size: 11.5px; }
     }
   </style>
@@ -316,9 +656,9 @@
     </div>
   </nav>
 
-  <main class="container">
-    <!-- HERO -->
-    <div class="hero">
+  <!-- HERO WITH FULL-BLEED STUDIO BACKDROP -->
+  <header class="hero-wrap">
+    <div class="container hero">
       <div class="pill">v1.0.0 RELEASE // OPEN SOURCE MIT</div>
       <h1><span>Reason 14</span> Dub Techno Controller</h1>
       <p class="lead">
@@ -339,8 +679,32 @@
         </a>
       </div>
 
+      <div class="spec-strip">
+        <div class="spec-item">
+          <span class="spec-val teal">8 CH</span>
+          <span class="spec-lbl">MIDI Bus A</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val amber">122 BPM</span>
+          <span class="spec-lbl">Live Engine</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val">6 PATCHES</span>
+          <span class="spec-lbl">Reason 14 Native</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val teal">MCP LIVE</span>
+          <span class="spec-lbl">SSL + Rack Control</span>
+        </div>
+      </div>
+
       <!-- VIDEO PRESENTATION -->
       <div class="media-frame" id="video">
+        <div class="frame-chrome">
+          <div class="frame-dots"><span></span><span></span><span></span></div>
+          <span>PROMO // 1080P HD LIVE WALKTHROUGH</span>
+          <span class="live-badge">122 BPM MIX</span>
+        </div>
         <video id="promoVideo" controls preload="metadata" playsinline poster="assets/video-poster.png">
           <source src="assets/reason_dub_controller_promo.mp4" type="video/mp4" />
           <track kind="subtitles" srclang="en" label="English" src="assets/subtitles.en.vtt" />
@@ -361,7 +725,9 @@
         </div>
       </div>
     </div>
+  </header>
 
+  <main class="container">
     <!-- CONSOLE SCREENSHOT -->
     <section id="console">
       <div class="sec-kicker">WEB PERFORMANCE CONSOLE</div>
@@ -374,7 +740,12 @@
         <span data-lang="ru">Работает локально на <code>http://127.0.0.1:8765</code> без тяжёлых зависимостей. Переключайте сцены, делайте даб-выстрелы в The Echo, включайте AUTO PERFORM на 128 тактов или режим чистых нот KNOB FX OFF.</span>
       </p>
       <div class="media-frame">
-        <img src="assets/console-preview.png" alt="Reason 14 Dub Techno Controller Web Console Screenshot" />
+        <div class="frame-chrome">
+          <div class="frame-dots"><span></span><span></span><span></span></div>
+          <span>http://127.0.0.1:8765</span>
+          <span class="live-badge">ZERO DEPENDENCIES</span>
+        </div>
+        <img src="assets/console-preview.png" alt="Reason 14 Dub Techno Controller Web Console Screenshot" loading="lazy" />
       </div>
     </section>
 
@@ -389,15 +760,56 @@
         <span data-lang="en">Streams real-time MIDI over <code>loopMIDI</code> (<code>ReasonBridge</code>) into Reason 14 Free, paired with pre-mixed SSL channel strips and optional bidirectional <code>reason-MCP</code> control.</span>
         <span data-lang="ru">Передаёт MIDI в реальном времени через <code>loopMIDI</code> (<code>ReasonBridge</code>) в Reason 14 Free, в связке со сведённым SSL-микшером и опциональным двусторонним <code>reason-MCP</code>.</span>
       </p>
+
+      <div class="visual-banner">
+        <img src="assets/rack-banner.webp" alt="8-Channel Reason 14 Dub Techno Rack &amp; SSL Console Visual" loading="lazy" />
+        <div class="banner-overlay">
+          <span class="banner-title">REASON 14 RACK // 6 INSTRUMENTS + 2 FX BUSES + SSL MIXER</span>
+          <span class="banner-title">loopMIDI &rarr; ReasonBridge</span>
+        </div>
+      </div>
+
       <div class="grid-4">
-        <div class="card"><span class="tag teal">CH 1</span><h3>Kong Drum Designer</h3><p>909 drums, offbeat open hat, swung 16th closed hats &amp; dub rimshot.</p></div>
-        <div class="card"><span class="tag teal">CH 2</span><h3>Monotone Bass</h3><p>Mono rolling sub bass (190 Hz LP) with SSL compression.</p></div>
-        <div class="card"><span class="tag teal">CH 3</span><h3>Europa #1</h3><p>Warm analog Ladder LP 24dB dub chord stabs routed to Echo &amp; Raum.</p></div>
-        <div class="card"><span class="tag teal">CH 4</span><h3>Europa #2</h3><p>Clean unison analog dub pad with 7s tail and zero ringing.</p></div>
-        <div class="card"><span class="tag">CH 5 (FX)</span><h3>The Echo</h3><p>Tape dub delay automation &amp; instant DUB THROW! feedback surges.</p></div>
-        <div class="card"><span class="tag">CH 6 (FX)</span><h3>RV7000 MkII</h3><p>Dynamic reverb decay and HF damping across arrangement scenes.</p></div>
-        <div class="card"><span class="tag teal">CH 7</span><h3>Europa #3</h3><p>Polyrhythmic 5-step / 3-step Detroit analog arp &amp; pluck.</p></div>
-        <div class="card"><span class="tag teal">CH 8</span><h3>Europa #4</h3><p>Underwater atmospheric bed &amp; transition swells with SSL Gate.</p></div>
+        <div class="card">
+          <div class="card-head"><span class="tag teal">CH 1</span><span class="led"></span></div>
+          <h3>Kong Drum Designer</h3>
+          <p>909 drums, offbeat open hat, swung 16th closed hats &amp; dub rimshot.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="tag teal">CH 2</span><span class="led"></span></div>
+          <h3>Monotone Bass</h3>
+          <p>Mono rolling sub bass (190 Hz LP) with SSL compression.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="tag teal">CH 3</span><span class="led"></span></div>
+          <h3>Europa #1</h3>
+          <p>Warm analog Ladder LP 24dB dub chord stabs routed to Echo &amp; Raum.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="tag teal">CH 4</span><span class="led"></span></div>
+          <h3>Europa #2</h3>
+          <p>Clean unison analog dub pad with 7s tail and zero ringing.</p>
+        </div>
+        <div class="card fx">
+          <div class="card-head"><span class="tag">CH 5 (FX)</span><span class="led"></span></div>
+          <h3>The Echo</h3>
+          <p>Tape dub delay automation &amp; instant DUB THROW! feedback surges.</p>
+        </div>
+        <div class="card fx">
+          <div class="card-head"><span class="tag">CH 6 (FX)</span><span class="led"></span></div>
+          <h3>RV7000 MkII</h3>
+          <p>Dynamic reverb decay and HF damping across arrangement scenes.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="tag teal">CH 7</span><span class="led"></span></div>
+          <h3>Europa #3</h3>
+          <p>Polyrhythmic 5-step / 3-step Detroit analog arp &amp; pluck.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="tag teal">CH 8</span><span class="led"></span></div>
+          <h3>Europa #4</h3>
+          <p>Underwater atmospheric bed &amp; transition swells with SSL Gate.</p>
+        </div>
       </div>
     </section>
 
@@ -408,19 +820,48 @@
         <span data-lang="en">Custom Sound Bank, Full Track &amp; Master Template</span>
         <span data-lang="ru">Саунд-банк, готовый 5-минутный трек и мастер-шаблон</span>
       </h2>
+
+      <div class="split-showcase">
+        <div class="art-card">
+          <img src="assets/soundbank-art.webp" alt="Deep Detroit Signals Dub Techno Tape Delay &amp; Oscilloscope Artwork" loading="lazy" />
+          <div class="art-meta">
+            <span>DEEP DETROIT SIGNALS</span>
+            <span>122 BPM // 160 BARS</span>
+          </div>
+        </div>
+        <div class="featured-panel">
+          <div>
+            <span class="tag teal" style="margin-bottom:12px;">MASTER TEMPLATE INCLUDED</span>
+            <h3>
+              <span data-lang="en">Deep Detroit Signals — Full Multi-Track Arrangement</span>
+              <span data-lang="ru">Deep Detroit Signals — готовый мультитрек</span>
+            </h3>
+            <p>
+              <span data-lang="en">Complete 5:08 arrangement embedded directly inside <code>DubTechno_Reason14_Master.reasonfree</code>, featuring harmonic progression, two dub breakdowns, percussion fills, and a pre-mixed SSL console.</span>
+              <span data-lang="ru">Полная 5-минутная аранжировка, встроенная прямо в <code>DubTechno_Reason14_Master.reasonfree</code>: гармоническое развитие, две ямы, перкуссионные сбивки и готовое сведение на SSL-пульте.</span>
+            </p>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-stat"><strong>5:08</strong><span>Duration</span></div>
+            <div class="mini-stat"><strong>5,381</strong><span>MIDI Notes</span></div>
+            <div class="mini-stat"><strong>160</strong><span>Bars</span></div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid-3">
-        <div class="card">
-          <span class="tag">patches/</span>
+        <div class="card fx">
+          <div class="card-head"><span class="tag">patches/</span><span class="led"></span></div>
           <h3>6 Native Reason 14 Patches</h3>
           <p><code>Dub_909_Kit.kong</code>, <code>Dub_Sub_Bass.repatch</code>, <code>Dub_Chord_Stab.repatch</code>, <code>Dub_Deep_Pad.repatch</code>, <code>Detroit_Arp_Pluck.repatch</code>, <code>Dub_Atmo_FX.repatch</code>.</p>
         </div>
         <div class="card">
-          <span class="tag teal">tracks/</span>
-          <h3>Deep Detroit Signals (160 Bars)</h3>
-          <p>Complete 5:08 multi-track arrangement (5,381 notes at 122 BPM) with harmonic progression, two breakdowns, fills, and outro — embedded directly inside <code>DubTechno_Reason14_Master.reasonfree</code>.</p>
+          <div class="card-head"><span class="tag teal">tracks/</span><span class="led"></span></div>
+          <h3>MIDI &amp; Audio Exports</h3>
+          <p>Includes standalone <code>Deep_Detroit_Signals_122bpm.mid</code>, Python arrangement generator script, and reference WAV/MP3 dub techno mixdowns.</p>
         </div>
-        <div class="card">
-          <span class="tag">MCP READY</span>
+        <div class="card fx">
+          <div class="card-head"><span class="tag">MCP READY</span><span class="led"></span></div>
           <h3>Bidirectional Mixing via reason-MCP</h3>
           <p>Tested on Reason 14.1.0 Free alongside <a href="https://github.com/igBerroteran/reason-MCP" target="_blank" rel="noopener">igBerroteran/reason-MCP</a> for live SSL mixer, HPF/LPF, EQ, Gate, Bus Compressor, and exact Hz/dB synth sculpting.</p>
         </div>
@@ -431,7 +872,13 @@
     <section id="quickstart">
       <div class="sec-kicker">GET STARTED</div>
       <h2>Quick Start (Windows + Reason 14 Free)</h2>
-      <pre>git clone https://github.com/ALEVOLDON/reason-dub-controller.git
+      <div class="terminal">
+        <div class="terminal-head">
+          <div class="frame-dots"><span></span><span></span><span></span></div>
+          <span>PowerShell // Setup &amp; Launch</span>
+          <button class="copy-btn" id="copyCmdBtn" type="button">Copy</button>
+        </div>
+        <pre id="quickStartCode">git clone https://github.com/ALEVOLDON/reason-dub-controller.git
 cd reason-dub-controller
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -440,6 +887,7 @@ python -m venv .venv
 # 2. Open DubTechno_Reason14_Master.reasonfree in Reason 14 Free
 # 3. Launch the web console:
 start_controller.bat</pre>
+      </div>
     </section>
   </main>
 
@@ -476,6 +924,20 @@ start_controller.bat</pre>
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeMenu();
+    });
+
+    // Copy Quick Start snippet
+    const copyBtn = document.getElementById("copyCmdBtn");
+    const quickCode = document.getElementById("quickStartCode");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(quickCode.textContent);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800);
+      } catch {
+        copyBtn.textContent = "Error";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800);
+      }
     });
 
     // Compact toggleable subtitle bar below video (RU / EN / OFF) — never covers video text
